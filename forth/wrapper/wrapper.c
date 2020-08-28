@@ -604,7 +604,7 @@ emacs()
 #endif
 }
 
-#if defined(HOST_LITTLE_ENDIAN)
+#ifndef HOST_LITTLE_ENDIAN
 long
 lbflip(long n)
 {
