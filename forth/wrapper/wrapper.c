@@ -108,10 +108,14 @@ char *host_os = "Darwin";
 #endif
 
 #ifdef MIPS
-char *host_cpu = "mips";
 #define START_OFFSET 8
 #define CPU_MAGIC 0x10000007
+#ifdef MIPSSIM
+char *target_cpu = "mips";
+#else
+char *host_cpu = "mips";
 #include <asm/cachectl.h>
+#endif
 #endif
 
 #ifdef CKERNEL
@@ -1072,7 +1076,12 @@ main(argc, argv, envp)
 #elif defined(ARMSIM)
 	simulate(0L, loadaddr, loadaddr, functions,
          ((long)loadaddr+dictsize - 16) & ~15, argc, argv);
+#elif defined(MIPSSIM)
+	simulate(0L, loadaddr+sizeof(header)+START_OFFSET,
+		 loadaddr, functions, ((long)loadaddr+dictsize - 16) & ~15,
+		 argc, argv);
 #else
+
 	s_flushcache(loadaddr, dictsize);  /* We're about to execute data! */
 # ifdef TARGET_X86
 	{
@@ -2313,7 +2322,7 @@ s_flushcache(adr, len)
 	__clear_cache(adr, adr+len);
 #endif
 
-#if defined(__linux__) && defined(MIPS) 
+#if defined(__linux__) && defined(MIPS) && !defined(MIPSSIM)
        extern int cacheflush(char *addr, int nbytes, int cache);
        (void) cacheflush(adr, len, BCACHE);
 #endif
